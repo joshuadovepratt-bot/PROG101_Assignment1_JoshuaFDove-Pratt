@@ -1,0 +1,84 @@
+. PSEUDOCODE
+// System: Smart Agro-Alert System (Sierra Leone)
+// Author: Joshua Favour Dove-Pratt
+
+START
+
+    // Constants
+    CONSTANT REAL FLOOD_RAINFALL_THRESHOLD = 50.0
+    CONSTANT REAL HIGH_WIND_THRESHOLD = 45.0
+
+    // Variables
+    STRING farmer_name, phone_number, district_code, crop_type
+    REAL daily_rainfall_mm, wind_speed_kph, market_price_per_kg
+    STRING weather_risk_level, message_body
+    BOOLEAN system_active = TRUE
+
+    // Function Declarations
+    FUNCTION EvaluateRisk(rainfall, wind) RETURNS STRING
+    FUNCTION FetchMarketPrice(crop, district) RETURNS REAL
+
+    // Main Execution Loop
+    WHILE system_active == TRUE DO
+        PRINT “--- AGRO-ALERT SYSTEM MENU ---”
+        PRINT “1. Process Alerts for Registered Farmers”
+        PRINT “2. Exit System”
+        
+        INPUT menu_choice
+        
+        IF menu_choice == 1 THEN
+            // Loop through farmer list
+            FOR EACH farmer IN farmer_database DO
+                Farmer_name = farmer.name
+                Phone_number = farmer.phone
+                District_code = farmer.district
+                Crop_type = farmer.crop
+                
+                Daily_rainfall_mm = ReadRainfallSensor(district_code)
+                Wind_speed_kph = ReadWindSensor(district_code)
+                
+                // Call Module / Function for Risk Evaluation
+                Weather_risk_level = EvaluateRisk(daily_rainfall_mm, wind_speed_kph)
+                
+                // Call Module / Function for Market Price
+                Market_price_per_kg = FetchMarketPrice(crop_type, district_code)
+                
+                // Compose SMS Advisory Output
+                Message_body = “Hello “ + farmer_name + “. Alert Level: “ + weather_risk_level + 
+                               “. Current Market Price for “ + crop_type + “ in “ + district_code + 
+                               “ is SLE “ + STRING(market_price_per_kg) + “/kg.”
+                
+                CALL SendSMS(phone_number, message_body)
+            END FOR
+        ELSE IF menu_choice == 2 THEN
+            System_active = FALSE
+        ELSE
+            PRINT “Invalid Choice. Please try again.”
+        END IF
+    END WHILE
+
+END
+
+// Function Definitions
+FUNCTION EvaluateRisk(rainfall, wind) RETURNS STRING
+    IF rainfall > FLOOD_RAINFALL_THRESHOLD THEN
+        RETURN “HIGH FLOOD RISK – Protect crops”
+    ELSE IF wind > HIGH_WIND_THRESHOLD THEN
+        RETURN “HIGH WIND WARNING – Secure structures”
+    ELSE
+        RETURN “NORMAL – Favorable conditions”
+    END IF
+END FUNCTION
+
+FUNCTION FetchMarketPrice(crop, district) RETURNS REAL
+    // Simulating database lookup for Sierra Leone markets
+    IF crop == “Rice” THEN
+        RETURN 25.50
+    ELSE IF crop == “Cassava” THEN
+        RETURN 12.00
+    ELSE
+        RETURN 18.00
+    END IF
+END FUNCTION
+
+
